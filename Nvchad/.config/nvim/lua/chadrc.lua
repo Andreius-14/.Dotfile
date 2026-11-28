@@ -6,7 +6,7 @@
 local M = {}
 
 M.base46 = {
-	theme = "github_dark",
+	theme = "bearded-arc",
 
 	-- changed_themes = {
 	-- 	oxocarbon = {

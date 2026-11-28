@@ -4,32 +4,36 @@ return {
 		"obsidian-nvim/obsidian.nvim",
 		-- Ejecutar solo en mi vault
 		-- ──────────────────────────────────────────────────────────────────────
-		Cond = function()
-			local vault = vim.env.RUTA_VAULT
-			if not vault or vault == "" then
-				return false
-			end
-			-- Expandimos la ruta de manera segura
-			local expanded_vault = vim.fn.expand(vault)
-			local current_file = vim.api.nvim_buf_get_name(0)
-
-			-- Si el búfer no tiene nombre, devolvemos false para evitar errores
-			if current_file == "" then
-				return false
-			end
-
-			return current_file:find(expanded_vault, 1, true) ~= nil
-		end,
+		event = {
+			"BufReadPre " .. vim.fn.resolve(vim.fn.expand(vim.env.RUTA_VAULT or "")) .. "/**.md",
+			"BufNewFile " .. vim.fn.resolve(vim.fn.expand(vim.env.RUTA_VAULT or "")) .. "/**.md",
+		},
+		-- cond = function()
+		-- 	local vault = vim.env.RUTA_VAULT
+		-- 	if not vault or vault == "" then
+		-- 		return false
+		-- 	end
+		-- 	-- Expandimos la ruta de manera segura
+		-- 	local expanded_vault = vim.fn.expand(vault)
+		-- 	local current_file = vim.api.nvim_buf_get_name(0)
+		--
+		-- 	-- Si el búfer no tiene nombre, devolvemos false para evitar errores
+		-- 	if current_file == "" then
+		-- 		return false
+		-- 	end
+		--
+		-- 	return current_file:find(expanded_vault, 1, true) ~= nil
+		-- end,
 		-- ──────────────────────────────────────────────────────────────────────
 		init = function()
 			require("which-key").add({
-				{ "_o", group = "Obsidian", icon = "🪨" },
+				{ " o", group = "Obsidian", icon = "🪨" },
 			})
 		end,
 
-		version = "*", -- use latest release, remove to use latest commit
+		version = false, -- use latest release, remove to use latest commit
 		lazy = true,
-		ft = "markdown",
+		-- ft = "markdown",
 		---@module 'obsidian'
 		---@type obsidian.config
 		dependencies = {
@@ -37,26 +41,49 @@ return {
 			"saghen/blink.cmp",
 			"nvim-telescope/telescope.nvim",
 			"nvim-tree/nvim-web-devicons",
+			"folke/snacks.nvim",
 		},
+
 		keys = {
 			-- Normal
-			{ "_oN", "<cmd> Obsidian new_from_template<CR>", desc = "New template" },
-			{ "_oi", "<cmd> Obsidian template<CR>", desc = "Inserta Template" },
-			{ "_ob", "<cmd> Obsidian backlinks<CR>", desc = "Backlinks/s" },
-			{ "_of", "<cmd> Obsidian follow_link<CR>", desc = "Seguir link" },
-			{ "_oo", "<cmd> Obsidian open <CR>", desc = "Open App" },
-			{ "_oq", "<cmd> Obsidian quick_switch <CR>", desc = "Busqueda" },
-			{ "_op", "<cmd> Obsidian paste_img <CR>", desc = "Paste Img" },
+			{ " oN", "<cmd> Obsidian new_from_template<CR>", desc = "New template" },
+			{ " oo", "<cmd> Obsidian open <CR>", desc = "Open App" },
+			{ " op", "<cmd> Obsidian paste_img <CR>", desc = "Paste Img" },
+			-- File
+
+			{ " or", "<cmd> Obsidian rename <CR>", desc = "Renombrar Archivo" },
+			{ " oi", "<cmd> Obsidian template<CR>", desc = "Inserta Template" },
+			-- Obsidian properties
+			-- List
+			{ " ol", "<cmd> Obsidian toc <CR>", desc = "List - Header's" },
+			-- :Obsidian links - get a picker list of all links in current note
+			-- :Obsidian footnotes - get a select list of all footnotes in current note, with preview
+			-- :Obsidian tags [TAG ...] - get a picker list of all occurrences of the given tags
+
+			-- Jumper
+			{ " oq", "<cmd> Obsidian quick_switch <CR>", desc = "Busqueda" },
+			{ " ob", "<cmd> Obsidian backlinks<CR>", desc = "Backlinks/s" },
+			{ " of", "<cmd> Obsidian follow_link<CR>", desc = "Seguir link" },
 			-- Dailies
-			{ "_od", "<cmd> Obsidian today <CR>", desc = "file Today" },
-			{ "_oy", "<cmd> Obsidian yesterday <CR>", desc = "file Yesterday" },
-			{ "_ot", "<cmd> Obsidian tomorrow <CR>", desc = "file Tomorrow" },
+			{ " od", "<cmd> Obsidian today <CR>", desc = "file Today" },
+			{ " oy", "<cmd> Obsidian yesterday <CR>", desc = "file Yesterday" },
+			{ " ot", "<cmd> Obsidian tomorrow <CR>", desc = "file Tomorrow" },
 
 			-- Visual
-			{ "_oE", "<cmd> Obsidian extract_note<cr>", mode = "x", desc = "Extraer + New" },
+			{ " oE", "<cmd> Obsidian extract_note<cr>", mode = "x", desc = "Extraer + New" },
 		},
+
+		--          ╭─────────────────────────────────────────────────────────╮
+		--          │                      Configuracion                      │
+		--          ╰─────────────────────────────────────────────────────────╯
 		opts = {
 			legacy_commands = false, -- this will be removed in 4.0.0
+
+			-- RUTAS
+			-- ──────────────────────────────────────────────────────────────────────
+			attachments = {
+				img_folder = "attachments/",
+			},
 			workspaces = {
 				{
 					name = "__Zettelkasten",
@@ -92,6 +119,14 @@ return {
 				},
 			},
 
+			-- Entorno
+			-- ──────────────────────────────────────────────────────────────────────
+			picker = {
+				name = "snacks.picker", -- use snacks picker
+				-- name = "telescope.nvim", -- or telescope
+				-- name = "fzf-lua",     -- or fzf-lua
+				-- name = "mini.pick", -- or mini.pick
+			},
 			-- ========== Optimizaciones para Termux / vault grande ==========
 			ui = {
 				enable = not is_tablet, -- Desactiva iconos y resaltados visuales (recomendado)
@@ -102,7 +137,7 @@ return {
 			},
 
 			search = {
-				max_lines = is_tablet and 300 or 1000,
+				max_lines = is_tablet and 400 or 1000,
 				-- max_lines = 400, -- Reduce carga al buscar (default 1000)
 				-- sort_by = false, -- Descomenta si quieres aún más velocidad
 			},
@@ -111,6 +146,7 @@ return {
 				enabled = true, -- Mejora el rendimiento de quick_switch y búsquedas
 			},
 		},
+
 		-- Extendemos el comportamiento usando la función config
 		config = function(_, opts)
 			-- 1. Ejecuta el setup oficial pasando la tabla 'opts' definida arriba
