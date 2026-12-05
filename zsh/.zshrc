@@ -156,6 +156,7 @@ fi
 #==========
 # ENV
 #==========
+
 NAME_ENV=".zsh-local-Dotfile-Env"
 
 if [[ -f "$HOME/${NAME_ENV}" ]]; then
@@ -167,7 +168,7 @@ else
           │             Variables de Entorno - Personal              │
           │                                                          │
           │        1. Inicializa                                     │
-          │        2. Usa la plantilla                               │
+          │        2. Usa la plantilla [.zsh_Template_ENV]           │
           │        3. Rellena                                        │
           │        4. Guarda                                         │
           │                                                          │
