@@ -95,11 +95,16 @@ return {
 				-- },
 			},
 			-- Directorio predeterminado para notas nuevas generales o rápidas
+			note = {
+				template = "Coornell-04",
+			},
+
 			notes_subdir = "+/",
+			new_notes_location = "notes_subdir",
 			-- picker = { name = "telescope.nvim" },
 			daily_notes = {
 				folder = "10. Dailies/",
-				template = "Day",
+				template = "Bullet-02",
 			},
 
 			templates = {
